@@ -12,7 +12,7 @@ Made-up data only.
 1. A quote is created; `QuoteTrigger` flags it through a bulk safe handler.
 2. A user with the `Approve_Quotes` custom permission approves it in the `reviewWorkspace` component.
 3. `QuoteApprovalService` publishes the `Quote_Approved__e` platform event.
-4. The event trigger starts `ErpQuoteJob`, which calls the ERP and retries up to three times.
+4. The event trigger starts `ErpQuoteJob`, which calls the ERP and tries up to three times. If all three fail, `ErpFailureLog` saves an `Error_Log__c` record and notifies the approvers.
 5. `QuotePdfService` renders the quote as a PDF, saves it on the record and emails it to the customer.
 
 ## Also in the project

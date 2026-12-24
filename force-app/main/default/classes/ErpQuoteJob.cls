@@ -25,7 +25,7 @@ public without sharing class ErpQuoteJob
                 );
                 return;
             }
-            System.debug(LoggingLevel.ERROR, quoteIds[0] + ' ' + e.getMessage());
+            ErpFailureLog.report(quoteIds[0], e.getMessage(), attempt);
         }
         List<Id> rest = quoteIds.clone();
         rest.remove(0);
