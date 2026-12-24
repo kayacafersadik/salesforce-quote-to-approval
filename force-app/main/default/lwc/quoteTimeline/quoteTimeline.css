@@ -1,0 +1,23 @@
+:host {
+    display: block;
+    margin: 1rem 0;
+}
+ol {
+    display: flex;
+}
+.step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0.5rem;
+    border-top: 4px solid var(--slds-g-color-border-1, #c9c9c9);
+}
+.done {
+    border-color: var(--slds-g-color-success-1, #2e844a);
+}
+.current {
+    border-color: var(--slds-g-color-accent-1, #0176d3);
+}
+.stopped {
+    border-color: var(--slds-g-color-error-1, #ea001e);
+}

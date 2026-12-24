@@ -1,0 +1,35 @@
+<template>
+    <lightning-card title="My quotes" icon-name="standard:quotes">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={quotes.error}>
+                <p role="alert">Your quotes could not be loaded.</p>
+            </template>
+            <template lwc:if={isEmpty}>
+                <p>You have no quotes yet.</p>
+            </template>
+            <ul class="slds-has-dividers_bottom-space">
+                <template for:each={rows} for:item="quote">
+                    <li key={quote.id} class="slds-item">
+                        <button type="button" class="slds-button"
+                            data-id={quote.id} aria-current={quote.current}
+                            onclick={select}>
+                            {quote.quoteNumber} · {quote.name}
+                        </button>
+                    </li>
+                </template>
+            </ul>
+            <template lwc:if={selected}>
+                <c-quote-timeline steps={selected.steps}></c-quote-timeline>
+                <template lwc:if={selected.canDownload}>
+                    <p class="slds-text-heading_medium">
+                        <lightning-formatted-number value={selected.total}
+                            format-style="currency"></lightning-formatted-number>
+                    </p>
+                    <lightning-button label="Download PDF" variant="brand"
+                        icon-name="utility:download" disabled={busy}
+                        onclick={download}></lightning-button>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -41,6 +41,12 @@ public class TestDataFactory {
         );
     }
 
+    public static Contact contact() {
+        Contact person = new Contact(LastName = 'Test customer');
+        insert person;
+        return person;
+    }
+
     public static void makeApprover() {
         Id permissionSet = [
             SELECT Id FROM PermissionSet WHERE Name = 'Quote_Approver'

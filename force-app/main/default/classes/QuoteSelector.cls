@@ -22,6 +22,16 @@ public inherited sharing class QuoteSelector {
         ];
     }
 
+    public static List<Quote> forContact(Id contactId) {
+        return [
+            SELECT Id, QuoteNumber, Name, Status, GrandTotal, ExpirationDate
+            FROM Quote WHERE ContactId = :contactId
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC
+            LIMIT 100
+        ];
+    }
+
     public static List<Quote> byNumbers(Set<String> quoteNumbers) {
         return [
             SELECT QuoteNumber, Status

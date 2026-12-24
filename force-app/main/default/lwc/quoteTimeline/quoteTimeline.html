@@ -1,0 +1,10 @@
+<template>
+    <ol aria-label="Quote progress">
+        <template for:each={items} for:item="step">
+            <li key={step.label} class={step.css}>
+                <strong>{step.label}</strong>
+                <span>{step.words}</span>
+            </li>
+        </template>
+    </ol>
+</template>
