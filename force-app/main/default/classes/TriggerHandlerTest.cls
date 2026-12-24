@@ -8,20 +8,41 @@
 private class TriggerHandlerTest {
     @IsTest
     static void skipsABypassedHandler() {
+        TriggerHandler.bypass('QuoteTriggerHandler');
+        Assert.isNull(descriptionAfterDiscount(20), 'Bypassed');
+        TriggerHandler.clearBypass('QuoteTriggerHandler');
+        Assert.areEqual('Discount review needed', descriptionAfterDiscount(20));
+    }
+
+    @IsTest
+    static void flagsOnlyADiscountOverTheLimit() {
+        Assert.isNull(descriptionAfterDiscount(10), '10% is within the limit');
+        Assert.areEqual('Discount review needed', descriptionAfterDiscount(20));
+    }
+
+    static String descriptionAfterDiscount(Decimal percent) {
+        Product2 product = new Product2(Name = 'Item', IsActive = true);
+        insert product;
+        PricebookEntry price = new PricebookEntry(
+            Pricebook2Id = Test.getStandardPricebookId(),
+            Product2Id = product.Id, UnitPrice = 100, IsActive = true
+        );
+        insert price;
         Opportunity opp = new Opportunity(
-            Name = 'Bypass', StageName = 'Proposal', CloseDate = Date.today()
+            Name = 'Deal', StageName = 'Proposal', CloseDate = Date.today(),
+            Pricebook2Id = price.Pricebook2Id
         );
         insert opp;
-        TriggerHandler.bypass('QuoteTriggerHandler');
-        Test.startTest();
-        Integer before = Limits.getQueries();
-        insert new Quote(Name = 'Skipped', OpportunityId = opp.Id);
-        Integer skipped = Limits.getQueries() - before;
-        TriggerHandler.clearBypass('QuoteTriggerHandler');
-        before = Limits.getQueries();
-        insert new Quote(Name = 'Handled', OpportunityId = opp.Id);
-        Integer handled = Limits.getQueries() - before;
-        Test.stopTest();
-        Assert.isTrue(handled > skipped, 'The handler should run again');
+        Quote q = new Quote(
+            Name = 'Quote', OpportunityId = opp.Id,
+            Pricebook2Id = price.Pricebook2Id
+        );
+        insert q;
+        insert new QuoteLineItem(
+            QuoteId = q.Id, PricebookEntryId = price.Id,
+            Quantity = 1, UnitPrice = 100, Discount = percent
+        );
+        return [SELECT Description FROM Opportunity WHERE Id = :opp.Id]
+            .Description;
     }
 }

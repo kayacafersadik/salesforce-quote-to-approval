@@ -4,10 +4,18 @@
  * @date        2026-12-25
  */
 public with sharing class QuoteBulkHandler {
+    public static final Decimal LIMIT_PERCENT = 15;
+
     public static void flagLargeDiscounts(List<Quote> quotes) {
         Set<Id> oppIds = new Set<Id>();
         for (Quote q : quotes) {
-            oppIds.add(q.OpportunityId);
+            // Empty until the quote has lines with a discount.
+            if (q.Discount != null && q.Discount > LIMIT_PERCENT) {
+                oppIds.add(q.OpportunityId);
+            }
+        }
+        if (oppIds.isEmpty()) {
+            return;
         }
         Map<Id, Opportunity> opps = new Map<Id, Opportunity>(
             [SELECT Id, Description FROM Opportunity
