@@ -1,4 +1,8 @@
-// Runs as the Automated Process user, hence without sharing.
+/**
+ * @description Runs as the Automated Process user, hence without sharing.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 public without sharing class ErpQuoteService {
     public class ErpException extends Exception {}
 

@@ -1,4 +1,8 @@
-// An action an Agentforce agent can call.
+/**
+ * @description An action an Agentforce agent can call.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 public with sharing class QuoteStatusAction {
     public class Request {
         @InvocableVariable(required=true description='Quote number')

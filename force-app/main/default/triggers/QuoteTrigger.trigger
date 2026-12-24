@@ -1,4 +1,8 @@
-// One trigger per object, logic in a handler.
+/**
+ * @description Hands Quote events to their handler. No logic here.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 trigger QuoteTrigger on Quote (after insert) {
-    QuoteBulkHandler.flagLargeDiscounts(Trigger.new);
+    new QuoteTriggerHandler().run();
 }

@@ -17,6 +17,7 @@ Made-up data only.
 
 ## Also in the project
 
+- `TriggerHandler`: one handler per trigger, with a bypass switch.
 - `QuoteStatusAction`: an invocable action for an Agentforce agent.
 - `QuoteDocument`: a Visualforce page rendered as PDF.
 - Apex tests with a callout mock, a Jest test, and a pull request validation workflow.

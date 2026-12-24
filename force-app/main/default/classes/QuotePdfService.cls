@@ -1,4 +1,9 @@
-// Saves the quote as a PDF file on the record and emails it to the customer.
+/**
+ * @description Saves the quote as a PDF file on the record and emails it to
+ *              the customer.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 public with sharing class QuotePdfService {
     @AuraEnabled
     public static void sendToCustomer(Id quoteId) {

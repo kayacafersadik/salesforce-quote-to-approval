@@ -1,4 +1,9 @@
-// Sends one quote per run, then chains the rest. Three attempts each.
+/**
+ * @description Sends one quote per run, then chains the rest. Three attempts
+ *              each.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 public without sharing class ErpQuoteJob
         implements Queueable, Database.AllowsCallouts {
     private final List<Id> quoteIds;

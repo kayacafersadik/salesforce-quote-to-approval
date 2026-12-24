@@ -1,3 +1,9 @@
+/**
+ * @description Approves a quote for a permitted user and publishes the
+ *              event.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 public with sharing class QuoteApprovalService {
     @AuraEnabled
     public static void approve(Id quoteId) {

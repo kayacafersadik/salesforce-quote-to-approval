@@ -1,3 +1,8 @@
+/**
+ * @description Tests for saving and emailing the quote PDF.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 @IsTest
 private class QuotePdfServiceTest {
     @TestSetup

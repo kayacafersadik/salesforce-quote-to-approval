@@ -1,3 +1,8 @@
+/**
+ * @description Record page component: approve a quote and email its PDF.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';

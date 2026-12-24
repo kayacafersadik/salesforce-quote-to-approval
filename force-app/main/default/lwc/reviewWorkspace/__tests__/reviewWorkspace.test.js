@@ -1,4 +1,8 @@
-// Jest: runs on every commit, no org needed.
+/**
+ * @description Jest: runs on every commit, no org needed.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 import { createElement } from 'lwc';
 import ReviewWorkspace from 'c/reviewWorkspace';
 

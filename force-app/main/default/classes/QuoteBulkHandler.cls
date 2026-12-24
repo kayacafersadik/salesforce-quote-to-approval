@@ -1,4 +1,8 @@
-// Bulk safe: one query and one update for any batch size.
+/**
+ * @description Bulk safe: one query and one update for any batch size.
+ * @author      Cafer Sadık Kaya
+ * @date        2026-12-25
+ */
 public with sharing class QuoteBulkHandler {
     public static void flagLargeDiscounts(List<Quote> quotes) {
         Set<Id> oppIds = new Set<Id>();
