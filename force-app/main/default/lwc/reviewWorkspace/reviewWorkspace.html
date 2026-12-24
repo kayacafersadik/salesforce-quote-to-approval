@@ -20,6 +20,11 @@
                     disabled={busy} onclick={handleApprove}>
                 </lightning-button>
             </template>
+            <template lwc:if={isApproved}>
+                <lightning-button variant="brand" label="Email PDF"
+                    disabled={busy} onclick={handleSend}>
+                </lightning-button>
+            </template>
             <lightning-button label="Open quote" onclick={openQuote}>
             </lightning-button>
         </div>

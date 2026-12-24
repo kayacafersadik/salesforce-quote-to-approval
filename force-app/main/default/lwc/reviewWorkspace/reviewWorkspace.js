@@ -10,6 +10,7 @@ import {
 import QUOTE_CHANGED from '@salesforce/messageChannel/QuoteChanged__c';
 import STATUS from '@salesforce/schema/Quote.Status';
 import approve from '@salesforce/apex/QuoteApprovalService.approve';
+import sendToCustomer from '@salesforce/apex/QuotePdfService.sendToCustomer';
 
 export default class ReviewWorkspace
     extends NavigationMixin(LightningElement) {
@@ -26,6 +27,9 @@ export default class ReviewWorkspace
     get isPending() {
         return this.status !== 'Approved';
     }
+    get isApproved() {
+        return this.status === 'Approved';
+    }
 
     async handleApprove() {
         this.busy = true;
@@ -41,6 +45,18 @@ export default class ReviewWorkspace
             this.toast('Quote approved', 'success');
         } catch (error) {
             this.toast(error.body?.message ?? 'Approval failed', 'error');
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    async handleSend() {
+        this.busy = true;
+        try {
+            await sendToCustomer({ quoteId: this.recordId });
+            this.toast('PDF saved and emailed', 'success');
+        } catch (error) {
+            this.toast(error.body?.message ?? 'Sending failed', 'error');
         } finally {
             this.busy = false;
         }

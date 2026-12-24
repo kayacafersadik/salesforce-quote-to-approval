@@ -5,6 +5,14 @@
         <apexClass>QuoteApprovalService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>QuotePdfService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <pageAccesses>
+        <apexPage>QuoteDocument</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>Approve_Quotes</name>

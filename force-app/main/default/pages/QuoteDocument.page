@@ -1,10 +1,28 @@
-<apex:page standardController="Quote" renderAs="pdf">
+<apex:page standardController="Quote" renderAs="pdf"
+    applyHtmlTag="false" applyBodyTag="false"
+    showHeader="false">
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #ccc; padding: 6px; text-align: left; }
+    </style>
+</head>
+<body>
     <h1>Quote {!Quote.QuoteNumber}</h1>
-    <apex:pageBlock>
-        <apex:pageBlockTable value="{!Quote.QuoteLineItems}" var="line">
-            <apex:column value="{!line.Product2.Name}"/>
-            <apex:column value="{!line.Quantity}"/>
-            <apex:column value="{!line.TotalPrice}"/>
-        </apex:pageBlockTable>
-    </apex:pageBlock>
+    <p>{!Quote.Name}</p>
+    <table>
+        <tr><th>Product</th><th>Quantity</th><th>Total</th></tr>
+        <apex:repeat value="{!Quote.QuoteLineItems}" var="line">
+            <tr>
+                <td><apex:outputText value="{!line.Product2.Name}"/></td>
+                <td><apex:outputText value="{!line.Quantity}"/></td>
+                <td><apex:outputField value="{!line.TotalPrice}"/></td>
+            </tr>
+        </apex:repeat>
+    </table>
+    <h3>Grand total: <apex:outputField value="{!Quote.GrandTotal}"/></h3>
+</body>
+</html>
 </apex:page>

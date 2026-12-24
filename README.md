@@ -3,7 +3,7 @@
 A sample Salesforce DX project: a quote with a large discount is approved in Salesforce, then sent to an ERP.
 Made-up data only.
 
-**Status (2026-12-25):** deployed to a Developer Edition org; 8 Apex tests passed, 92% coverage. The Jest test and the CI workflow have not been run, and the ERP callout has only run against a mock.
+**Status (2026-12-25):** deployed to a Developer Edition org, where the Apex tests pass. The Jest test and the CI workflow have not been run, the ERP callout has only run against a mock, and no real email has been sent.
 
 ## Flow
 
@@ -11,6 +11,7 @@ Made-up data only.
 2. A user with the `Approve_Quotes` custom permission approves it in the `reviewWorkspace` component.
 3. `QuoteApprovalService` publishes the `Quote_Approved__e` platform event.
 4. The event trigger starts `ErpQuoteJob`, which calls the ERP and retries up to three times.
+5. `QuotePdfService` renders the quote as a PDF, saves it on the record and emails it to the customer.
 
 ## Also in the project
 
