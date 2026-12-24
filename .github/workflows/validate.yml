@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm install --global @salesforce/cli
-      - run: echo "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias ci
+      - run: echo "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin - --alias ci
         env:
           SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
       - run: sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org ci --wait 30
