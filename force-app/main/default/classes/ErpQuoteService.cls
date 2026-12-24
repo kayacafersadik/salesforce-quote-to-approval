@@ -7,10 +7,7 @@ public without sharing class ErpQuoteService {
     public class ErpException extends Exception {}
 
     public static void send(Id quoteId) {
-        Quote q = [
-            SELECT Id, QuoteNumber, GrandTotal
-            FROM Quote WHERE Id = :quoteId
-        ];
+        Quote q = QuoteSelector.forSync(quoteId);
         HttpRequest req = new HttpRequest();
         // Named Credential: no URL or secret in code.
         req.setEndpoint('callout:ERP/quotes');

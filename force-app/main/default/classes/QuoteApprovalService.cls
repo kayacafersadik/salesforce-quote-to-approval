@@ -10,7 +10,11 @@ public with sharing class QuoteApprovalService {
         if (!FeatureManagement.checkPermission('Approve_Quotes')) {
             throw new AuraHandledException('You cannot approve quotes.');
         }
-        update as user new Quote(Id = quoteId, Status = 'Approved');
+        try {
+            update as user new Quote(Id = quoteId, Status = 'Approved');
+        } catch (DmlException e) {
+            throw new AuraHandledException('The quote could not be approved.');
+        }
         // The ERP is told through an event, so the user does not wait.
         Database.SaveResult result = EventBus.publish(
             new Quote_Approved__e(Quote_Id__c = quoteId)

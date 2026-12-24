@@ -1,6 +1,6 @@
 /**
- * @description Sends one quote per run, then chains the rest. Three attempts
- *              each.
+ * @description Sends one quote per run, then chains the rest. Retries with a
+ *              growing delay.
  * @author      Cafer Sadık Kaya
  * @date        2026-12-25
  */
@@ -15,18 +15,27 @@ public without sharing class ErpQuoteJob
     }
 
     public void execute(QueueableContext context) {
+        // No context when a test calls execute directly.
+        if (context != null) {
+            System.attachFinalizer(new ErpQuoteFinalizer(quoteIds, attempt));
+        }
         try {
             ErpQuoteService.send(quoteIds[0]);
         } catch (Exception e) {
-            if (attempt < 3) {
-                // Wait a little longer each time (minutes).
+            if (attempt < QuoteConfig.maxAttempts()) {
+                // Minutes; the platform allows ten at most.
                 System.enqueueJob(
-                    new ErpQuoteJob(quoteIds, attempt + 1), attempt * 2
+                    new ErpQuoteJob(quoteIds, attempt + 1),
+                    Math.min(attempt * 2, 10)
                 );
                 return;
             }
             ErpFailureLog.report(quoteIds[0], e.getMessage(), attempt);
         }
+        sendRest(quoteIds);
+    }
+
+    public static void sendRest(List<Id> quoteIds) {
         List<Id> rest = quoteIds.clone();
         rest.remove(0);
         if (!rest.isEmpty()) {

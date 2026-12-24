@@ -18,6 +18,10 @@ Made-up data only.
 ## Also in the project
 
 - `TriggerHandler`: one handler per trigger, with a bypass switch.
+- Layers: selectors for queries, `QuoteDomain` for rules, services and jobs for the work.
+- `ErrorLogger` writes every `Error_Log__c`; a Queueable Finalizer covers crashes the job cannot catch.
+- Discount limit and retry count in Custom Metadata (`Quote_Setting__mdt`).
+- `TestDataFactory` builds the test records.
 - `QuoteStatusAction`: an invocable action for an Agentforce agent.
 - `QuoteDocument`: a Visualforce page rendered as PDF.
 - Apex tests with a callout mock, a Jest test, and a pull request validation workflow.

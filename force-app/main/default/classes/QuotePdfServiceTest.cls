@@ -7,16 +7,12 @@
 private class QuotePdfServiceTest {
     @TestSetup
     static void data() {
-        Opportunity opp = new Opportunity(
-            Name = 'PDF', StageName = 'Proposal', CloseDate = Date.today()
-        );
-        insert opp;
-        insert new Quote(Name = 'PDF quote', OpportunityId = opp.Id);
+        TestDataFactory.quotes(TestDataFactory.opportunity().Id, 1);
     }
 
     @IsTest
     static void savesTheFileAndEmailsIt() {
-        allowSending();
+        TestDataFactory.makeApprover();
         Id quoteId = prepare('Approved', 'buyer@example.com');
         System.runAs(new User(Id = UserInfo.getUserId())) {
             Test.startTest();
@@ -32,31 +28,19 @@ private class QuotePdfServiceTest {
 
     @IsTest
     static void refusesADraft() {
-        allowSending();
+        TestDataFactory.makeApprover();
         assertRefused(prepare('Draft', 'buyer@example.com'));
     }
 
     @IsTest
     static void refusesWithoutAnAddress() {
-        allowSending();
+        TestDataFactory.makeApprover();
         assertRefused(prepare('Approved', null));
     }
 
     @IsTest
     static void refusesWithoutThePermission() {
         assertRefused(prepare('Approved', 'buyer@example.com'));
-    }
-
-    static void allowSending() {
-        Id permissionSet = [
-            SELECT Id FROM PermissionSet WHERE Name = 'Quote_Approver'
-        ].Id;
-        System.runAs(new User(Id = UserInfo.getUserId())) {
-            insert new PermissionSetAssignment(
-                AssigneeId = UserInfo.getUserId(),
-                PermissionSetId = permissionSet
-            );
-        }
     }
 
     static Id prepare(String status, String email) {

@@ -1,7 +1,6 @@
 /**
- * @description Saves a log record and notifies the approvers when a quote
- *              could not be sent. Runs in system mode because the job runs as
- *              the Automated Process user.
+ * @description Logs a quote that could not be sent and notifies the
+ *              approvers.
  * @author      Cafer Sadık Kaya
  * @date        2026-12-25
  */
@@ -14,22 +13,12 @@ public without sharing class ErpFailureLog {
      * @param attempts how many times it was tried
      */
     public static void report(Id quoteId, String message, Integer attempts) {
-        Database.SaveResult saved = Database.insert(
-            new Error_Log__c(
-                Quote__c = quoteId,
-                Message__c = message?.abbreviate(255),
-                Attempts__c = attempts
-            ),
-            false, AccessLevel.SYSTEM_MODE
-        );
-        if (!saved.isSuccess()) {
-            System.debug(LoggingLevel.ERROR, saved.getErrors()[0].getMessage());
-        }
+        ErrorLogger.error('ErpQuoteJob', message, quoteId, attempts);
         // A failed alert must not stop the quotes still waiting.
         try {
             alertApprovers(quoteId, attempts);
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, e.getMessage());
+            ErrorLogger.error('ErpFailureLog', e.getMessage(), quoteId, attempts);
         }
     }
 

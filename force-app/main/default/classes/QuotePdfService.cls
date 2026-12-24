@@ -10,33 +10,36 @@ public with sharing class QuotePdfService {
         if (!FeatureManagement.checkPermission('Approve_Quotes')) {
             throw new AuraHandledException('You cannot send quotes.');
         }
-        Quote q = [
-            SELECT QuoteNumber, Status, Email FROM Quote WHERE Id = :quoteId
-        ];
+        Quote q = QuoteSelector.forEmail(quoteId);
         if (q.Status != 'Approved') {
             throw new AuraHandledException('Approve the quote first.');
         }
         if (String.isBlank(q.Email)) {
             throw new AuraHandledException('The quote has no email address.');
         }
-        String fileName = 'Quote-' + q.QuoteNumber + '.pdf';
-        // Render before any DML: rendering counts as a callout.
-        Blob pdf = render(quoteId);
-        insert new ContentVersion(
-            Title = fileName,
-            PathOnClient = fileName,
-            VersionData = pdf,
-            FirstPublishLocationId = quoteId
-        );
-        Messaging.EmailFileAttachment file = new Messaging.EmailFileAttachment();
-        file.setFileName(fileName);
-        file.setBody(pdf);
-        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-        email.setToAddresses(new List<String>{ q.Email });
-        email.setSubject('Your quote ' + q.QuoteNumber);
-        email.setPlainTextBody('Please find your quote attached.');
-        email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ file });
-        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
+        // Any failure rolls the file back and tells the user in plain words.
+        try {
+            String fileName = 'Quote-' + q.QuoteNumber + '.pdf';
+            // Render before any DML: rendering counts as a callout.
+            Blob pdf = render(quoteId);
+            insert new ContentVersion(
+                Title = fileName,
+                PathOnClient = fileName,
+                VersionData = pdf,
+                FirstPublishLocationId = quoteId
+            );
+            Messaging.EmailFileAttachment file = new Messaging.EmailFileAttachment();
+            file.setFileName(fileName);
+            file.setBody(pdf);
+            Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+            email.setToAddresses(new List<String>{ q.Email });
+            email.setSubject('Your quote ' + q.QuoteNumber);
+            email.setPlainTextBody('Please find your quote attached.');
+            email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ file });
+            Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
+        } catch (Exception e) {
+            throw new AuraHandledException('The quote could not be sent.');
+        }
     }
 
     public static Blob render(Id quoteId) {

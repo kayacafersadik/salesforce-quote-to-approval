@@ -19,6 +19,11 @@
     </customPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Error_Log__c.Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Error_Log__c.Attempts__c</field>
         <readable>true</readable>
     </fieldPermissions>

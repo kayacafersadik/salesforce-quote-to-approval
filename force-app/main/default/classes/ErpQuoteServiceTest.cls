@@ -26,12 +26,7 @@ private class ErpQuoteServiceTest {
 
     @TestSetup
     static void data() {
-        Opportunity opp = new Opportunity(
-            Name = 'Test', StageName = 'Proposal',
-            CloseDate = Date.today()
-        );
-        insert opp;
-        insert new Quote(Name = 'Test', OpportunityId = opp.Id);
+        TestDataFactory.quotes(TestDataFactory.opportunity().Id, 1);
     }
 
     @IsTest
@@ -60,15 +55,7 @@ private class ErpQuoteServiceTest {
 
     @IsTest
     static void givesUpAfterTheThirdAttempt() {
-        Id permissionSet = [
-            SELECT Id FROM PermissionSet WHERE Name = 'Quote_Approver'
-        ].Id;
-        System.runAs(new User(Id = UserInfo.getUserId())) {
-            insert new PermissionSetAssignment(
-                AssigneeId = UserInfo.getUserId(),
-                PermissionSetId = permissionSet
-            );
-        }
+        TestDataFactory.makeApprover();
         Id quoteId = [SELECT Id FROM Quote].Id;
         Test.setMock(HttpCalloutMock.class, new Mock(500));
         Test.startTest();
@@ -114,16 +101,7 @@ private class ErpQuoteServiceTest {
 
     @IsTest
     static void approvesAndTellsTheErp() {
-        Id permissionSet = [
-            SELECT Id FROM PermissionSet WHERE Name = 'Quote_Approver'
-        ].Id;
-        // Setup objects and records cannot mix without runAs.
-        System.runAs(new User(Id = UserInfo.getUserId())) {
-            insert new PermissionSetAssignment(
-                AssigneeId = UserInfo.getUserId(),
-                PermissionSetId = permissionSet
-            );
-        }
+        TestDataFactory.makeApprover();
         Id quoteId = [SELECT Id FROM Quote].Id;
         Test.setMock(HttpCalloutMock.class, new Mock(201));
         Test.startTest();
@@ -150,13 +128,22 @@ private class ErpQuoteServiceTest {
     @IsTest
     static void handlesTwoHundredQuotes() {
         Id oppId = [SELECT Id FROM Opportunity].Id;
-        List<Quote> quotes = new List<Quote>();
-        for (Integer i = 0; i < 200; i++) {
-            quotes.add(new Quote(Name = 'Bulk ' + i, OpportunityId = oppId));
-        }
         Test.startTest();
-        insert quotes;
+        TestDataFactory.quotes(oppId, 200);
         Assert.isTrue(Limits.getQueries() < 5);
         Test.stopTest();
+    }
+
+    @IsTest
+    static void logsAndMovesOnWhenTheJobDies() {
+        Id quoteId = [SELECT Id FROM Quote].Id;
+        Test.startTest();
+        new ErpQuoteFinalizer(new List<Id>{ quoteId }, 1).recover('Limit hit');
+        Test.stopTest();
+        Error_Log__c log = [
+            SELECT Source__c, Message__c FROM Error_Log__c WITH SYSTEM_MODE
+        ];
+        Assert.areEqual('ErpQuoteJob', log.Source__c);
+        Assert.areEqual('Limit hit', log.Message__c);
     }
 }

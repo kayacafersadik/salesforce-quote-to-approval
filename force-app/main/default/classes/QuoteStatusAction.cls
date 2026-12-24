@@ -22,9 +22,8 @@ public with sharing class QuoteStatusAction {
             numbers.add(r.quoteNumber);
         }
         Map<String, String> found = new Map<String, String>();
-        // USER_MODE: the agent sees only what its user may see.
-        for (Quote q : [SELECT QuoteNumber, Status FROM Quote
-                        WHERE QuoteNumber IN :numbers WITH USER_MODE]) {
+        // The selector runs in user mode: the agent sees what its user may see.
+        for (Quote q : QuoteSelector.byNumbers(numbers)) {
             found.put(q.QuoteNumber, q.Status);
         }
         List<Response> responses = new List<Response>();
