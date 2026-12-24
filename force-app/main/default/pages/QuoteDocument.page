@@ -1,0 +1,10 @@
+<apex:page standardController="Quote" renderAs="pdf">
+    <h1>Quote {!Quote.QuoteNumber}</h1>
+    <apex:pageBlock>
+        <apex:pageBlockTable value="{!Quote.QuoteLineItems}" var="line">
+            <apex:column value="{!line.Product2.Name}"/>
+            <apex:column value="{!line.Quantity}"/>
+            <apex:column value="{!line.TotalPrice}"/>
+        </apex:pageBlockTable>
+    </apex:pageBlock>
+</apex:page>

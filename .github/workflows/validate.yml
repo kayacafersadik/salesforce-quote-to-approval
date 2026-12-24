@@ -1,0 +1,13 @@
+# Every pull request is validated against UAT before merge.
+name: Validate
+on: pull_request
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @salesforce/cli
+      - run: echo "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias uat
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+      - run: sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org uat

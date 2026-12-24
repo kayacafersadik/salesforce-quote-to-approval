@@ -1,0 +1,9 @@
+{
+  "orgName": "Quote to approval",
+  "edition": "Developer",
+  "settings": {
+    "quoteSettings": {
+      "enableQuote": true
+    }
+  }
+}

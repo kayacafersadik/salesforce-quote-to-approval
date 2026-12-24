@@ -1,0 +1,16 @@
+public with sharing class QuoteApprovalService {
+    @AuraEnabled
+    public static void approve(Id quoteId) {
+        if (!FeatureManagement.checkPermission('Approve_Quotes')) {
+            throw new AuraHandledException('You cannot approve quotes.');
+        }
+        update as user new Quote(Id = quoteId, Status = 'Approved');
+        // The ERP is told through an event, so the user does not wait.
+        Database.SaveResult result = EventBus.publish(
+            new Quote_Approved__e(Quote_Id__c = quoteId)
+        );
+        if (!result.isSuccess()) {
+            throw new AuraHandledException('Approval was not published.');
+        }
+    }
+}

@@ -1,0 +1,27 @@
+<template>
+    <lightning-card title="Review" icon-name="standard:quotes">
+        <div class="slds-p-around_medium">
+            <template lwc:if={quote.data}>
+                <p>{status}</p>
+            </template>
+            <template lwc:elseif={quote.error}>
+                <p class="slds-text-color_error">
+                    The quote could not be loaded.
+                </p>
+            </template>
+            <template lwc:else>
+                <lightning-spinner
+                    alternative-text="Loading"></lightning-spinner>
+            </template>
+        </div>
+        <div slot="footer">
+            <template lwc:if={isPending}>
+                <lightning-button variant="brand" label="Approve"
+                    disabled={busy} onclick={handleApprove}>
+                </lightning-button>
+            </template>
+            <lightning-button label="Open quote" onclick={openQuote}>
+            </lightning-button>
+        </div>
+    </lightning-card>
+</template>

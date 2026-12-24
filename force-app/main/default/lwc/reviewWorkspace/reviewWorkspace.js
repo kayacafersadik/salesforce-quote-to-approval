@@ -1,0 +1,59 @@
+import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { publish, MessageContext } from 'lightning/messageService';
+import {
+    getRecord,
+    getFieldValue,
+    notifyRecordUpdateAvailable
+} from 'lightning/uiRecordApi';
+import QUOTE_CHANGED from '@salesforce/messageChannel/QuoteChanged__c';
+import STATUS from '@salesforce/schema/Quote.Status';
+import approve from '@salesforce/apex/QuoteApprovalService.approve';
+
+export default class ReviewWorkspace
+    extends NavigationMixin(LightningElement) {
+    @api recordId;
+    busy = false;
+
+    @wire(MessageContext) messageContext;
+    @wire(getRecord, { recordId: '$recordId', fields: [STATUS] })
+    quote;
+
+    get status() {
+        return getFieldValue(this.quote.data, STATUS);
+    }
+    get isPending() {
+        return this.status !== 'Approved';
+    }
+
+    async handleApprove() {
+        this.busy = true;
+        try {
+            await approve({ quoteId: this.recordId });
+            // Tell the record page its data changed.
+            await notifyRecordUpdateAvailable(
+                [{ recordId: this.recordId }]
+            );
+            publish(this.messageContext, QUOTE_CHANGED, {
+                recordId: this.recordId
+            });
+            this.toast('Quote approved', 'success');
+        } catch (error) {
+            this.toast(error.body?.message ?? 'Approval failed', 'error');
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    toast(title, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, variant }));
+    }
+
+    openQuote() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: { recordId: this.recordId, actionName: 'view' }
+        });
+    }
+}

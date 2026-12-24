@@ -1,0 +1,5 @@
+SELECT Name, StageName, Amount
+FROM Opportunity
+WHERE IsClosed = false
+ORDER BY Name
+LIMIT 10
