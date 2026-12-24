@@ -1,9 +1,11 @@
 # Quote to approval
 
+[![Validate](https://github.com/kayacafersadik/salesforce-quote-to-approval/actions/workflows/validate.yml/badge.svg)](https://github.com/kayacafersadik/salesforce-quote-to-approval/actions/workflows/validate.yml)
+
 A sample Salesforce DX project: a quote with a large discount is approved in Salesforce, then sent to an ERP.
 Made-up data only.
 
-**Status (2026-12-25):** deployed to a Developer Edition org, where the Apex tests pass. The Jest test and the CI workflow have not been run, the ERP callout has only run against a mock, and no real email has been sent.
+**Status (2026-12-25):** deployed to a Developer Edition org, where the Apex tests pass. The Jest test has not been run, the ERP callout has only run against a mock, and no real email has been sent.
 
 ## Flow
 

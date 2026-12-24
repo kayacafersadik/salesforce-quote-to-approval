@@ -1,13 +1,21 @@
-# Every pull request is validated against UAT before merge.
+# Validates the source and runs the Apex tests in a Developer Edition org.
 name: Validate
-on: pull_request
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   validate:
+    # Forks do not get the secret, so their pull requests are skipped.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: npm install --global @salesforce/cli
-      - run: echo "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias uat
+      - run: echo "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias ci
         env:
           SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
-      - run: sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org uat
+      - run: sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org ci --wait 30
