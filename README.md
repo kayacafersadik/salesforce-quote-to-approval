@@ -3,7 +3,7 @@
 A sample Salesforce DX project: a quote with a large discount is approved in Salesforce, then sent to an ERP.
 Made-up data only.
 
-**Status: not yet deployed to an org, and no test has been run.**
+**Status (2026-12-25):** deployed to a Developer Edition org; 8 Apex tests passed, 92% coverage. The Jest test and the CI workflow have not been run, and the ERP callout has only run against a mock.
 
 ## Flow
 
