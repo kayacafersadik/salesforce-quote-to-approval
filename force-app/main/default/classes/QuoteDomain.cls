@@ -4,25 +4,30 @@
  * @date        2026-12-25
  */
 public with sharing class QuoteDomain {
-    public static Set<Id> opportunitiesOverLimit(
-        List<Quote> quotes, Decimal limitPercent
+    public static final String STATUS_APPROVED = 'Approved';
+
+    /** Quotes that become Approved in this change, by any route. */
+    public static List<Quote> newlyApproved(
+        List<Quote> quotes, Map<Id, SObject> oldById
     ) {
-        Set<Id> opportunityIds = new Set<Id>();
+        List<Quote> approved = new List<Quote>();
         for (Quote q : quotes) {
-            // Empty until the quote has lines with a discount.
-            if (q.Discount != null && q.Discount > limitPercent) {
-                opportunityIds.add(q.OpportunityId);
+            Quote before = (Quote) oldById?.get(q.Id);
+            if (q.Status == STATUS_APPROVED && before?.Status != STATUS_APPROVED) {
+                approved.add(q);
             }
         }
-        return opportunityIds;
+        return approved;
     }
 
+    /** Quotes whose discount is new or different. */
     public static List<Quote> withChangedDiscount(
         List<Quote> quotes, Map<Id, SObject> oldById
     ) {
         List<Quote> changed = new List<Quote>();
         for (Quote q : quotes) {
-            if (q.Discount != ((Quote) oldById.get(q.Id)).Discount) {
+            Quote before = (Quote) oldById?.get(q.Id);
+            if (q.Discount != before?.Discount) {
                 changed.add(q);
             }
         }

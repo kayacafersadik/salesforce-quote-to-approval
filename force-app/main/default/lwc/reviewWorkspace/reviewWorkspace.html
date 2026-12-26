@@ -1,10 +1,38 @@
 <template>
-    <lightning-card title="Review" icon-name="standard:quotes">
-        <div class="slds-p-around_medium">
-            <template lwc:if={quote.data}>
-                <p>{status}</p>
+    <lightning-card title="Approval" icon-name="standard:quotes">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={view}>
+                <p class="slds-text-color_weak">
+                    Quote {view.quoteNumber} · {view.accountName}
+                </p>
+                <p class="slds-text-heading_large">
+                    <lightning-formatted-number value={view.total}
+                        format-style="currency"></lightning-formatted-number>
+                </p>
+                <c-quote-timeline steps={view.steps}></c-quote-timeline>
+                <template lwc:if={view.overLimit}>
+                    <p class="note warning" data-id="discount" role="status">
+                        Discount {view.discount}% is over the
+                        {view.discountLimit}% limit.
+                    </p>
+                </template>
+                <template lwc:if={view.failed}>
+                    <div class="note error" data-id="failure" role="alert">
+                        <p>The quote did not reach the ERP.</p>
+                        <p>{view.errorMessage}</p>
+                        <template lwc:if={view.errorLogId}>
+                            <button type="button" class="slds-button"
+                                onclick={openLog}>View error log</button>
+                        </template>
+                    </div>
+                </template>
+                <template lwc:if={view.sending}>
+                    <p class="note" role="status">
+                        Sending to the ERP. A failed send is retried.
+                    </p>
+                </template>
             </template>
-            <template lwc:elseif={quote.error}>
+            <template lwc:elseif={review.error}>
                 <p class="slds-text-color_error">
                     The quote could not be loaded.
                 </p>
@@ -15,18 +43,29 @@
             </template>
         </div>
         <div slot="footer">
-            <template lwc:if={isPending}>
-                <lightning-button variant="brand" label="Approve"
-                    disabled={busy} onclick={handleApprove}>
-                </lightning-button>
+            <template lwc:if={view}>
+                <template lwc:if={view.canApprove}>
+                    <lightning-button variant="brand" label="Approve"
+                        data-id="approve" disabled={busy} onclick={handleApprove}>
+                    </lightning-button>
+                </template>
+                <template lwc:if={view.canRetry}>
+                    <lightning-button variant="brand" label="Send to ERP again"
+                        data-id="retry" disabled={busy} onclick={handleRetry}>
+                    </lightning-button>
+                </template>
+                <template lwc:if={view.canSend}>
+                    <lightning-button label="Email PDF" data-id="email"
+                        class="slds-m-left_x-small" disabled={emailDisabled}
+                        title={emailHint} onclick={handleSend}>
+                    </lightning-button>
+                </template>
+                <template lwc:if={view.sending}>
+                    <lightning-button label="Refresh" class="slds-m-left_x-small"
+                        disabled={busy} onclick={refresh}>
+                    </lightning-button>
+                </template>
             </template>
-            <template lwc:if={isApproved}>
-                <lightning-button variant="brand" label="Email PDF"
-                    disabled={busy} onclick={handleSend}>
-                </lightning-button>
-            </template>
-            <lightning-button label="Open quote" onclick={openQuote}>
-            </lightning-button>
         </div>
     </lightning-card>
 </template>

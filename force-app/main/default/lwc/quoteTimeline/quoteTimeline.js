@@ -18,7 +18,7 @@ export default class QuoteTimeline extends LightningElement {
         return (this.steps || []).map((step) => ({
             ...step,
             css: 'step ' + step.state,
-            words: WORDS[step.state]
+            words: step.words ?? WORDS[step.state]
         }));
     }
 }

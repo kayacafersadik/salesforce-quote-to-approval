@@ -51,7 +51,10 @@ private class QuotePdfServiceTest {
         Quote q = [SELECT Id FROM Quote];
         q.Status = status;
         q.Email = email;
+        // Set up the state without the approval guard.
+        TriggerHandler.bypass('QuoteTriggerHandler');
         update q;
+        TriggerHandler.clearBypass('QuoteTriggerHandler');
         return q.Id;
     }
 

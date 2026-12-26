@@ -14,6 +14,7 @@ public without sharing class ErpFailureLog {
      */
     public static void report(Id quoteId, String message, Integer attempts) {
         ErrorLogger.error('ErpQuoteJob', message, quoteId, attempts);
+        ErpStatus.record(quoteId, 'Failed');
         // A failed alert must not stop the quotes still waiting.
         try {
             alertApprovers(quoteId, attempts);

@@ -9,22 +9,25 @@ private class TriggerHandlerTest {
     @IsTest
     static void skipsABypassedHandler() {
         TriggerHandler.bypass('QuoteTriggerHandler');
-        Assert.isNull(descriptionAfterDiscount(20), 'Bypassed');
+        Assert.isFalse(flagAfterDiscount(20), 'Bypassed');
         TriggerHandler.clearBypass('QuoteTriggerHandler');
-        Assert.areEqual('Discount review needed', descriptionAfterDiscount(20));
+        Assert.isTrue(flagAfterDiscount(20), '20% needs a review');
     }
 
     @IsTest
     static void flagsOnlyADiscountOverTheLimit() {
-        Assert.isNull(descriptionAfterDiscount(10), '10% is within the limit');
-        Assert.areEqual('Discount review needed', descriptionAfterDiscount(20));
+        Assert.isFalse(flagAfterDiscount(10), '10% is within the limit');
+        Assert.isTrue(flagAfterDiscount(20), '20% needs a review');
     }
 
-    static String descriptionAfterDiscount(Decimal percent) {
+    static Boolean flagAfterDiscount(Decimal percent) {
         Opportunity opp = TestDataFactory.opportunity();
         Quote q = TestDataFactory.quotes(opp.Id, 1)[0];
         TestDataFactory.discountedLine(q.Id, percent);
-        return [SELECT Description FROM Opportunity WHERE Id = :opp.Id]
-            .Description;
+        return [
+            SELECT Discount_Review_Needed__c FROM Opportunity
+            WHERE Id = :opp.Id
+            WITH SYSTEM_MODE
+        ].Discount_Review_Needed__c;
     }
 }

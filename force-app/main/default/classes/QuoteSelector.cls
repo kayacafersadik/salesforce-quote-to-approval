@@ -14,6 +14,39 @@ public inherited sharing class QuoteSelector {
         ];
     }
 
+    public static Set<Id> opportunitiesOverDiscount(
+        Set<Id> opportunityIds, Decimal limitPercent
+    ) {
+        Set<Id> found = new Set<Id>();
+        for (Quote q : [
+            SELECT OpportunityId FROM Quote
+            WHERE OpportunityId IN :opportunityIds AND Discount > :limitPercent
+            WITH SYSTEM_MODE
+        ]) {
+            found.add(q.OpportunityId);
+        }
+        return found;
+    }
+
+    /** What the reviewer may see of the quote. */
+    public static Quote forReview(Id quoteId) {
+        return [
+            SELECT Id, QuoteNumber, Name, Status, GrandTotal, Discount, Email,
+                Opportunity.Account.Name
+            FROM Quote WHERE Id = :quoteId
+            WITH USER_MODE
+        ];
+    }
+
+    /** Fields the automation writes. Call only after a user mode read. */
+    public static Quote tracking(Id quoteId) {
+        return [
+            SELECT Id, Status, ERP_Status__c, PDF_Emailed_On__c
+            FROM Quote WHERE Id = :quoteId
+            WITH SYSTEM_MODE
+        ];
+    }
+
     public static Quote forEmail(Id quoteId) {
         return [
             SELECT Id, QuoteNumber, Status, Email

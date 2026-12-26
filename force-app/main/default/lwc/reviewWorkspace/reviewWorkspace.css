@@ -1,0 +1,12 @@
+.note {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--slds-g-color-accent-1, #0176d3);
+    background: var(--slds-g-color-surface-container-1, #f3f3f3);
+}
+.warning {
+    border-color: var(--slds-g-color-warning-1, #a86403);
+}
+.error {
+    border-color: var(--slds-g-color-error-1, #ea001e);
+}

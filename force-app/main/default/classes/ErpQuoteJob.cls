@@ -21,6 +21,7 @@ public without sharing class ErpQuoteJob
         }
         try {
             ErpQuoteService.send(quoteIds[0]);
+            ErpStatus.record(quoteIds[0], 'Sent');
         } catch (Exception e) {
             if (attempt < QuoteConfig.maxAttempts()) {
                 // Minutes; the platform allows ten at most.

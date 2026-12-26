@@ -6,15 +6,15 @@
 @IsTest
 private class QuoteDomainTest {
     @IsTest
-    static void picksOnlyDiscountsOverTheLimit() {
-        Id oppId = TestDataFactory.opportunity().Id;
-        Quote empty = new Quote(OpportunityId = oppId);
-
-        Set<Id> found = QuoteDomain.opportunitiesOverLimit(
-            new List<Quote>{ empty }, 15
+    static void countsAQuoteAsApprovedOnlyWhenItChanges() {
+        Quote open = new Quote(Status = 'Draft');
+        Quote done = new Quote(Status = 'Approved');
+        Assert.areEqual(
+            1, QuoteDomain.newlyApproved(new List<Quote>{ done }, null).size()
         );
-
-        Assert.isTrue(found.isEmpty(), 'No discount, nothing to review');
+        Assert.isTrue(
+            QuoteDomain.newlyApproved(new List<Quote>{ open }, null).isEmpty()
+        );
     }
 
     @IsTest

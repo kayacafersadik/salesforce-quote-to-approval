@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PDF_Emailed_On__c</fullName>
+    <label>PDF Emailed On</label>
+    <description>Set by the automation: when the quote PDF was last emailed to the customer.</description>
+    <inlineHelpText>Set by the automation: when the quote PDF was last emailed to the customer.</inlineHelpText>
+    <type>DateTime</type>
+</CustomField>

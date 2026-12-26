@@ -6,9 +6,9 @@
 public inherited sharing class OpportunitySelector {
     public static List<Opportunity> byIds(Set<Id> opportunityIds) {
         return [
-            SELECT Id, Description FROM Opportunity
+            SELECT Id, Discount_Review_Needed__c FROM Opportunity
             WHERE Id IN :opportunityIds
-            WITH USER_MODE
+            WITH SYSTEM_MODE
         ];
     }
 }

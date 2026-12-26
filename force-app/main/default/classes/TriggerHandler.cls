@@ -32,6 +32,9 @@ public virtual class TriggerHandler {
             when AFTER_UPDATE {
                 afterUpdate();
             }
+            when AFTER_DELETE {
+                afterDelete();
+            }
         }
     }
 
@@ -42,5 +45,7 @@ public virtual class TriggerHandler {
     protected virtual void afterInsert() {
     }
     protected virtual void afterUpdate() {
+    }
+    protected virtual void afterDelete() {
     }
 }

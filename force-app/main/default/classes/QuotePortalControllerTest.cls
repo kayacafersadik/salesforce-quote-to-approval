@@ -12,7 +12,9 @@ private class QuotePortalControllerTest {
         List<Quote> quotes = TestDataFactory.quotes(opp.Id, 2);
         quotes[0].ContactId = customer.Id;
         quotes[0].Status = 'Approved';
+        TriggerHandler.bypass('QuoteTriggerHandler');
         update quotes;
+        TriggerHandler.clearBypass('QuoteTriggerHandler');
     }
 
     @IsTest

@@ -22,7 +22,7 @@ public with sharing class QuotePdfService {
             String fileName = 'Quote-' + q.QuoteNumber + '.pdf';
             // Render before any DML: rendering counts as a callout.
             Blob pdf = render(quoteId);
-            insert new ContentVersion(
+            insert as user new ContentVersion(
                 Title = fileName,
                 PathOnClient = fileName,
                 VersionData = pdf,
@@ -37,6 +37,9 @@ public with sharing class QuotePdfService {
             email.setPlainTextBody('Please find your quote attached.');
             email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ file });
             Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
+            update as system new Quote(
+                Id = quoteId, PDF_Emailed_On__c = System.now()
+            );
         } catch (Exception e) {
             throw new AuraHandledException('The quote could not be sent.');
         }

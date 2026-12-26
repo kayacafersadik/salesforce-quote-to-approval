@@ -1,6 +1,6 @@
 /**
- * @description Approves a quote for a permitted user and publishes the
- *              event.
+ * @description Approves a quote and resends a failed one. The trigger
+ *              publishes the approval event.
  * @author      Cafer Sadık Kaya
  * @date        2026-12-25
  */
@@ -15,12 +15,21 @@ public with sharing class QuoteApprovalService {
         } catch (DmlException e) {
             throw new AuraHandledException('The quote could not be approved.');
         }
-        // The ERP is told through an event, so the user does not wait.
-        Database.SaveResult result = EventBus.publish(
-            new Quote_Approved__e(Quote_Id__c = quoteId)
-        );
-        if (!result.isSuccess()) {
-            throw new AuraHandledException('Approval was not published.');
+    }
+
+    /** Sends a quote to the ERP again after every attempt failed. */
+    @AuraEnabled
+    public static void retry(Id quoteId) {
+        if (!FeatureManagement.checkPermission('Approve_Quotes')) {
+            throw new AuraHandledException('You cannot resend quotes.');
         }
+        // Record access first; the status fields are read in system mode.
+        QuoteSelector.forReview(quoteId);
+        Quote q = QuoteSelector.tracking(quoteId);
+        if (q.Status != QuoteDomain.STATUS_APPROVED || q.ERP_Status__c != 'Failed') {
+            throw new AuraHandledException('There is nothing to resend.');
+        }
+        update as system new Quote(Id = quoteId, ERP_Status__c = 'Pending');
+        QuoteBulkHandler.publish(new List<Quote>{ q });
     }
 }

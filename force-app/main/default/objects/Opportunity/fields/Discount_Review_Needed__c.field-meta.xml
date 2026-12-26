@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Discount_Review_Needed__c</fullName>
+    <label>Discount Review Needed</label>
+    <description>Checked while a quote of this opportunity has a discount over the limit.</description>
+    <inlineHelpText>Checked while a quote of this opportunity has a discount over the limit.</inlineHelpText>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+</CustomField>

@@ -9,6 +9,10 @@
         <apexClass>QuotePdfService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>QuoteReviewController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <pageAccesses>
         <apexPage>QuoteDocument</apexPage>
         <enabled>true</enabled>
@@ -35,6 +39,21 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Error_Log__c.Quote__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.ERP_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.PDF_Emailed_On__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.Discount_Review_Needed__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <objectPermissions>
