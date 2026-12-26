@@ -12,9 +12,9 @@ private class QuotePdfServiceTest {
 
     @IsTest
     static void savesTheFileAndEmailsIt() {
-        TestDataFactory.makeApprover();
+        User approver = TestDataFactory.approver();
         Id quoteId = prepare('Approved', 'buyer@example.com');
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+        System.runAs(approver) {
             Test.startTest();
             QuotePdfService.sendToCustomer(quoteId);
             Assert.areEqual(1, Limits.getEmailInvocations());
@@ -28,19 +28,23 @@ private class QuotePdfServiceTest {
 
     @IsTest
     static void refusesADraft() {
-        TestDataFactory.makeApprover();
-        assertRefused(prepare('Draft', 'buyer@example.com'));
+        assertRefused(
+            TestDataFactory.approver(), prepare('Draft', 'buyer@example.com')
+        );
     }
 
     @IsTest
     static void refusesWithoutAnAddress() {
-        TestDataFactory.makeApprover();
-        assertRefused(prepare('Approved', null));
+        assertRefused(
+            TestDataFactory.approver(), prepare('Approved', null)
+        );
     }
 
     @IsTest
     static void refusesWithoutThePermission() {
-        assertRefused(prepare('Approved', 'buyer@example.com'));
+        assertRefused(
+            TestDataFactory.user(), prepare('Approved', 'buyer@example.com')
+        );
     }
 
     static Id prepare(String status, String email) {
@@ -51,8 +55,8 @@ private class QuotePdfServiceTest {
         return q.Id;
     }
 
-    static void assertRefused(Id quoteId) {
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+    static void assertRefused(User who, Id quoteId) {
+        System.runAs(who) {
             try {
                 QuotePdfService.sendToCustomer(quoteId);
                 Assert.fail('Expected a refusal');

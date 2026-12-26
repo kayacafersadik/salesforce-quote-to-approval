@@ -47,16 +47,39 @@ public class TestDataFactory {
         return person;
     }
 
-    public static void makeApprover() {
+    /**
+     * A new user with the running user's profile and no permission sets, so
+     * tests do not depend on what is assigned in the org.
+     */
+    public static User user() {
+        String unique = UserInfo.getOrganizationId() +
+            System.currentTimeMillis() + '' + Crypto.getRandomInteger();
+        User person = new User(
+            LastName = 'Test user', Alias = 'tuser',
+            Email = 'test.user@example.com',
+            Username = unique + '@example.com',
+            ProfileId = UserInfo.getProfileId(),
+            TimeZoneSidKey = 'GMT', LocaleSidKey = 'en_US',
+            LanguageLocaleKey = 'en_US', EmailEncodingKey = 'UTF-8'
+        );
+        // Setup objects and records cannot mix without runAs.
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert person;
+        }
+        return person;
+    }
+
+    /** A new user who may approve quotes. */
+    public static User approver() {
+        User person = user();
         Id permissionSet = [
             SELECT Id FROM PermissionSet WHERE Name = 'Quote_Approver'
         ].Id;
-        // Setup objects and records cannot mix without runAs.
         System.runAs(new User(Id = UserInfo.getUserId())) {
             insert new PermissionSetAssignment(
-                AssigneeId = UserInfo.getUserId(),
-                PermissionSetId = permissionSet
+                AssigneeId = person.Id, PermissionSetId = permissionSet
             );
         }
+        return person;
     }
 }

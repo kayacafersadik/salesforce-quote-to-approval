@@ -55,7 +55,7 @@ private class ErpQuoteServiceTest {
 
     @IsTest
     static void givesUpAfterTheThirdAttempt() {
-        TestDataFactory.makeApprover();
+        User approver = TestDataFactory.approver();
         Id quoteId = [SELECT Id FROM Quote].Id;
         Test.setMock(HttpCalloutMock.class, new Mock(500));
         Test.startTest();
@@ -69,7 +69,7 @@ private class ErpQuoteServiceTest {
         Assert.areEqual(quoteId, log.Quote__c);
         Assert.areEqual('ERP answered 500', log.Message__c);
         Assert.areEqual(3, log.Attempts__c);
-        Assert.isTrue(ErpFailureLog.notified.contains(UserInfo.getUserId()));
+        Assert.isTrue(ErpFailureLog.notified.contains(approver.Id));
     }
 
     @IsTest
@@ -89,24 +89,25 @@ private class ErpQuoteServiceTest {
     @IsTest
     static void refusesApprovalWithoutThePermission() {
         Id quoteId = [SELECT Id FROM Quote].Id;
-        try {
-            QuoteApprovalService.approve(quoteId);
-            Assert.fail('Expected a refusal');
-        } catch (AuraHandledException e) {
-            Assert.areNotEqual(
-                'Approved', [SELECT Status FROM Quote].Status
-            );
+        System.runAs(TestDataFactory.user()) {
+            try {
+                QuoteApprovalService.approve(quoteId);
+                Assert.fail('Expected a refusal');
+            } catch (AuraHandledException e) {
+                Assert.areNotEqual(
+                    'Approved', [SELECT Status FROM Quote].Status
+                );
+            }
         }
     }
 
     @IsTest
     static void approvesAndTellsTheErp() {
-        TestDataFactory.makeApprover();
+        User approver = TestDataFactory.approver();
         Id quoteId = [SELECT Id FROM Quote].Id;
         Test.setMock(HttpCalloutMock.class, new Mock(201));
         Test.startTest();
-        // A fresh context sees the permission assigned above.
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+        System.runAs(approver) {
             QuoteApprovalService.approve(quoteId);
         }
         Test.stopTest();
